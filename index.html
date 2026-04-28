@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Copy Octave Code</title>
+</head>
+<body>
+    <h2>Click an experiment to copy its code:</h2>
+    
+    <ul>
+        <li><button onclick="copyExp(1)">Experiment 1</button></li>
+        <li><button onclick="copyExp(2)">Experiment 2</button></li>
+        <li><button onclick="copyExp(3)">Experiment 3</button></li>
+        <li><button onclick="copyExp(4)">Experiment 4</button></li>
+        <li><button onclick="copyExp(5)">Experiment 5</button></li>
+        <li><button onclick="copyExp(6)">Experiment 6</button></li>
+    </ul>
+
+    <p id="status" style="color: green; font-weight: bold;"></p>
+
+<textarea id="exp1" style="display:none;">
+% Experiment 1: Refractive Index, Critical Angle, NA, Acceptance Angle
+
+% 1. Refractive Index Calculation
+c = 3e8; % Speed of light in vacuum (m/s)
+v_core = 2.02e8; % Speed of light in core (m/s)
+v_clad = 2.05e8; % Speed of light in cladding (m/s)
+
+n1 = c / v_core; % Refractive index of core
+n2 = c / v_clad; % Refractive index of cladding
+
+% 2. Snell's Law Calculation
+theta1_deg = 30; % Angle of incidence in degrees
+theta1_rad = theta1_deg * (pi / 180); % Convert to radians
+theta2_rad = asin((n1 * sin(theta1_rad)) / n2); % Angle of refraction (radians)
+theta2_deg = theta2_rad * (180 / pi); % Convert back to degrees
+
+% 3. Critical Angle of Incidence
+theta_c_rad = asin(n2 / n1); % Critical angle in radians
+theta_c_deg = theta_c_rad * (180 / pi); % Convert to degrees
+
+% 4. Numerical Aperture (NA) Calculation
+NA = sqrt(n1^2 - n2^2); % NA formula
+
+% 5. Acceptance Angle Calculation
+theta_a_rad = asin(NA); % Acceptance angle in radians (assuming air, n0=1)
+theta_a_deg = theta_a_rad * (180 / pi); % Convert to degrees
+
+% --- Display all outputs ---
+disp("Refractive Index of Core:")
+disp(n1)
+
+disp("Refractive Index of Cladding:")
+disp(n2)
+
+disp("Snells Law - Angle of Refraction (degrees):")
+disp(theta2_deg)
+
+disp("Critical Angle (degrees):")
+disp(theta_c_deg)
+
+disp("Numerical Aperture (NA):")
+disp(NA)
+
+disp("Acceptance Angle (degrees):")
+disp(theta_a_deg)
+</textarea>
+
+<textarea id="exp2" style="display:none;">
+% Experiment 2: V-number and Number of Modes
+
+% 1. Define Fiber Parameters
+a = 25e-6; % Core radius in meters (25 micrometers)
+lambda = 850e-9; % Operating wavelength in meters (850 nm)
+n1 = 1.48; % Refractive index of core
+n2 = 1.46; % Refractive index of cladding
+
+% 2. Calculate Numerical Aperture (NA)
+NA = sqrt(n1^2 - n2^2); % NA formula
+
+% 3. Calculate V-number (Normalized Frequency)
+V = (2 * pi * a / lambda) * NA; % V-number equation
+
+% 4. Calculate Number of Modes supported
+% For Step Index Fiber
+M_step = (V^2) / 2; 
+
+% For Graded Index Fiber (assuming parabolic index profile, alpha = 2)
+M_graded = (V^2) / 4; 
+
+% --- Display all outputs ---
+disp("V-Number:")
+disp(V)
+
+disp("Number of Modes (Step Index Fiber):")
+disp(round(M_step)) % Rounded to nearest integer as modes are whole numbers
+
+disp("Number of Modes (Graded Index Fiber):")
+disp(round(M_graded))
+</textarea>
+
+<textarea id="exp3" style="display:none;">
+% Experiment 3: Refractive Index Profiles
+
+% 1. Define Fiber Parameters
+a = 25; % Core radius in micrometers
+n1 = 1.48; % Core refractive index
+n2 = 1.46; % Cladding refractive index
+delta = (n1^2 - n2^2) / (2 * n1^2);
+
+% Points from -2a to 2a for plotting
+r = linspace(-2*a, 2*a, 500); 
+
+% 2. Calculate Step Index Profile using a simple loop
+n_step = zeros(1, length(r));
+for i = 1:length(r)
+    if abs(r(i)) <= a
+        n_step(i) = n1;
+    else
+        n_step(i) = n2;
+    end
+end
+
+% Create figure and plot Step Index
+figure;
+plot(r, n_step, 'k', 'LineWidth', 2);
+hold on;
+
+% 3. Calculate Graded Index Profile using loops
+alphas = [1, 2, 3, 15];
+colors = ['r', 'g', 'b', 'm'];
+
+for j = 1:length(alphas)
+    alpha = alphas(j);
+    n_graded = zeros(1, length(r));
+    
+    for i = 1:length(r)
+        if abs(r(i)) <= a
+            n_graded(i) = n1 * sqrt(1 - 2 * delta * (abs(r(i)) / a)^alpha);
+        else
+            n_graded(i) = n2;
+        end
+    end
+    
+    plot(r, n_graded, colors(j), 'LineWidth', 1.5);
+end
+
+% 4. Formatting the Plot
+xlabel('Radial Distance r (\mu m)');
+ylabel('Refractive Index n(r)');
+title('Refractive Index Profiles');
+legend('Step Index', '\alpha = 1', '\alpha = 2', '\alpha = 3', '\alpha = 15');
+grid on;
+hold off;
+</textarea>
+
+<textarea id="exp4" style="display:none;">
+% Experiment 4: Attenuation in Optical Fiber
+
+% 1. Define given values
+P_in = 1.5e-3; % Input power in Watts (1.5 mW)
+P_out_min = 2e-6; % Minimum output power in Watts (2 uW)
+alphas = [2, 0.5, 0.2]; % Attenuation coefficients in dB/km
+
+% --- Part (a): Plot output power vs distance ---
+L = linspace(0, 150, 100); % Distance array from 0 to 150 km
+
+% Calculate output power for each alpha using simple operations
+% P_out = P_in * 10^(-alpha * L / 10)
+P_out_1 = P_in * 10.^(-alphas(1) * L / 10);
+P_out_2 = P_in * 10.^(-alphas(2) * L / 10);
+P_out_3 = P_in * 10.^(-alphas(3) * L / 10);
+
+% Plotting the results
+figure;
+plot(L, P_out_1 * 1000, 'r', 'LineWidth', 2); % Convert to mW for plot
+hold on;
+plot(L, P_out_2 * 1000, 'g', 'LineWidth', 2);
+plot(L, P_out_3 * 1000, 'b', 'LineWidth', 2);
+
+xlabel('Distance (km)');
+ylabel('Output Power (mW)');
+title('Output Power vs Distance');
+legend('\alpha = 2 dB/km', '\alpha = 0.5 dB/km', '\alpha = 0.2 dB/km');
+grid on;
+hold off;
+
+% --- Part (b): Determine maximum possible link length ---
+% Formula: Total Loss (dB) = 10 * log10(P_in / P_out)
+% Total Loss (dB) = alpha * L
+% L_max = Total Loss (dB) / alpha
+
+total_allowed_loss_dB = 10 * log10(P_in / P_out_min);
+
+disp("Total Allowed Loss (dB):");
+disp(total_allowed_loss_dB);
+
+disp("Maximum Link Length for alpha = 2 dB/km (km):");
+L_max_1 = total_allowed_loss_dB / alphas(1);
+disp(L_max_1);
+
+disp("Maximum Link Length for alpha = 0.5 dB/km (km):");
+L_max_2 = total_allowed_loss_dB / alphas(2);
+disp(L_max_2);
+
+disp("Maximum Link Length for alpha = 0.2 dB/km (km):");
+L_max_3 = total_allowed_loss_dB / alphas(3);
+disp(L_max_3);
+</textarea>
+
+<textarea id="exp5" style="display:none;">
+% Experiment 5: Optical and Electrical Bandwidth
+
+% 1. Define given values
+P_dc = 300; % DC optical power in uW (microWatts)
+tau1 = 5e-9; % Recombination lifetime 1 (5 ns)
+tau2 = 2e-9; % Recombination lifetime 2 (2 ns)
+
+% Frequencies in Hz
+f1 = 20e6;   % 20 MHz
+f2 = 100e6;  % 100 MHz
+f3 = 200e6;  % 200 MHz
+
+% 2. Frequency array for plotting (from 0 to 300 MHz)
+f_plot = linspace(0, 300e6, 500);
+
+% 3. Calculate Power Ratio for plotting
+% Ratio = 1 / sqrt(1 + (2 * pi * f * tau)^2)
+ratio1 = 1 ./ sqrt(1 + (2 * pi * f_plot * tau1).^2);
+ratio2 = 1 ./ sqrt(1 + (2 * pi * f_plot * tau2).^2);
+
+% Plotting the Power Ratio vs Frequency
+figure;
+plot(f_plot / 1e6, ratio1, 'r', 'LineWidth', 2); % frequency in MHz
+hold on;
+plot(f_plot / 1e6, ratio2, 'b', 'LineWidth', 2);
+xlabel('Frequency (MHz)');
+ylabel('Ratio of Output to Input Power');
+title('Power Ratio vs Frequency');
+legend('\tau = 5 ns', '\tau = 2 ns');
+grid on;
+hold off;
+
+% 4. Calculate parameters for tau = 5 ns
+% Optical output power at specific frequencies
+P_out_5ns_20MHz  = P_dc / sqrt(1 + (2 * pi * f1 * tau1)^2);
+P_out_5ns_100MHz = P_dc / sqrt(1 + (2 * pi * f2 * tau1)^2);
+P_out_5ns_200MHz = P_dc / sqrt(1 + (2 * pi * f3 * tau1)^2);
+
+% Bandwidths for tau = 5 ns
+% Electrical BW = 1 / (2 * pi * tau)
+BW_elec_5ns = 1 / (2 * pi * tau1);
+% Optical BW = sqrt(3) / (2 * pi * tau)
+BW_opt_5ns = sqrt(3) / (2 * pi * tau1);
+
+% 5. Calculate parameters for tau = 2 ns
+% Optical output power at specific frequencies
+P_out_2ns_20MHz  = P_dc / sqrt(1 + (2 * pi * f1 * tau2)^2);
+P_out_2ns_100MHz = P_dc / sqrt(1 + (2 * pi * f2 * tau2)^2);
+P_out_2ns_200MHz = P_dc / sqrt(1 + (2 * pi * f3 * tau2)^2);
+
+% Bandwidths for tau = 2 ns
+BW_elec_2ns = 1 / (2 * pi * tau2);
+BW_opt_2ns = sqrt(3) / (2 * pi * tau2);
+
+% 6. Display the results to fill the table
+disp("--- Results for tau = 5 ns ---")
+disp("Optical Output Power at 20 MHz (uW):"); disp(P_out_5ns_20MHz)
+disp("Optical Output Power at 100 MHz (uW):"); disp(P_out_5ns_100MHz)
+disp("Optical Output Power at 200 MHz (uW):"); disp(P_out_5ns_200MHz)
+disp("Optical Bandwidth (MHz):"); disp(BW_opt_5ns / 1e6)
+disp("Electrical Bandwidth (MHz):"); disp(BW_elec_5ns / 1e6)
+
+disp(" ") % Empty line for better readability
+
+disp("--- Results for tau = 2 ns ---")
+disp("Optical Output Power at 20 MHz (uW):"); disp(P_out_2ns_20MHz)
+disp("Optical Output Power at 100 MHz (uW):"); disp(P_out_2ns_100MHz)
+disp("Optical Output Power at 200 MHz (uW):"); disp(P_out_2ns_200MHz)
+disp("Optical Bandwidth (MHz):"); disp(BW_opt_2ns / 1e6)
+disp("Electrical Bandwidth (MHz):"); disp(BW_elec_2ns / 1e6)
+</textarea>
+
+<textarea id="exp6" style="display:none;">
+% Experiment 6: Characteristics of FBT Coupler
+
+% --- Problem 1: Plotting Power Ratios ---
+% Equations: 
+% P3 = P1 * cos^2(kz)  =>  P3/P1 = cos^2(kz)
+% P4 = P1 * sin^2(kz)  =>  P4/P1 = sin^2(kz)
+
+k = 1; % Assume coupling coefficient (k) = 1 for the plot
+z = linspace(0, 5, 500); % Array for Coupler draw length (z)
+
+% Calculate the normalized power ratios
+P3_ratio = (cos(k * z)).^2;
+P4_ratio = (sin(k * z)).^2;
+
+% Create the plot
+figure;
+plot(z, P3_ratio, 'b', 'LineWidth', 2);
+hold on;
+plot(z, P4_ratio, 'r', 'LineWidth', 2);
+xlabel('Coupler Draw Length (z)');
+ylabel('Normalized Power');
+title('Normalized Power vs Coupler Draw Length');
+legend('P3/P1 (Through Port)', 'P4/P1 (Coupled Port)');
+grid on;
+hold off;
+
+% --- Problem 2: Parameter Calculations ---
+% Given optical powers in microWatts (uW)
+P1 = 60.0;
+P2 = 0.004;
+P3 = 26.0;
+P4 = 27.5;
+
+% 1. Excess Loss
+% Formula: 10 * log10( P1 / (P3 + P4) )
+excess_loss = 10 * log10(P1 / (P3 + P4));
+
+% 2. Insertion Losses
+% For Ports 1 to 3: 10 * log10( P1 / P3 )
+insertion_loss_13 = 10 * log10(P1 / P3);
+
+% For Ports 1 to 4: 10 * log10( P1 / P4 )
+insertion_loss_14 = 10 * log10(P1 / P4);
+
+% 3. Crosstalk
+% Formula: 10 * log10( P2 / P1 )
+crosstalk = 10 * log10(P2 / P1);
+
+% 4. Split Ratio
+% Formula: ( P4 / (P3 + P4) ) * 100
+split_ratio = (P4 / (P3 + P4)) * 100;
+
+% --- Display all calculated answers ---
+disp("--- FBT Coupler Problem Solutions ---")
+
+disp("Excess Loss (dB):");
+disp(excess_loss);
+
+disp("Insertion Loss (Ports 1 to 3) (dB):");
+disp(insertion_loss_13);
+
+disp("Insertion Loss (Ports 1 to 4) (dB):");
+disp(insertion_loss_14);
+
+disp("Crosstalk (dB):");
+disp(crosstalk);
+
+disp("Split Ratio (%):");
+disp(split_ratio);
+</textarea>
+
+    <script>
+        function copyExp(num) {
+            const textToCopy = document.getElementById('exp' + num).value;
+            navigator.clipboard.writeText(textToCopy).then(function() {
+                const status = document.getElementById('status');
+                status.innerText = 'Copied Experiment ' + num + ' code to clipboard!';
+                setTimeout(() => status.innerText = '', 2500);
+            }, function(err) {
+                alert('Failed to copy text. Make sure clipboard permissions are allowed.');
+            });
+        }
+    </script>
+</body>
+</html>
